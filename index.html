@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Sensor Tracker &mdash; Live Hand Instrument</title>
+<meta name="description" content="A browser-based hand-tracking instrument: glowing sensor overlay, gesture and activity recognition, and air drawing, running entirely on your own device." />
+
+<meta name="theme-color" content="#0a0f0d" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+
+<div class="grid-backdrop" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <span class="eyebrow">LIVE COMPUTER-VISION INSTRUMENT</span>
+    <div class="title-row">
+      <h1 class="wordmark">SENSOR&nbsp;HAND&nbsp;TRACKER</h1>
+      <button id="install-btn" class="pill-button install-button" hidden>Install App</button>
+    </div>
+    <div class="status-indicator" id="status-indicator">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-message">Idle &mdash; press Start to calibrate</span>
+    </div>
+  </div>
+</header>
+
+<main class="stage">
+
+  <section class="hero-panel" aria-label="Live tracking view">
+    <div class="bracket bracket-tl" aria-hidden="true"></div>
+    <div class="bracket bracket-tr" aria-hidden="true"></div>
+    <div class="bracket bracket-bl" aria-hidden="true"></div>
+    <div class="bracket bracket-br" aria-hidden="true"></div>
+
+    <video id="video" playsinline muted></video>
+    <canvas id="output"></canvas>
+
+    <div class="intro-overlay" id="intro-overlay">
+      <div class="scan-line" aria-hidden="true"></div>
+      <p class="intro-eyebrow" id="intro-eyebrow">CALIBRATION REQUIRED</p>
+
+      <div class="spinner" id="spinner" hidden aria-hidden="true"></div>
+
+      <button id="start-btn" class="start-button">Start Camera</button>
+      <button id="retry-btn" class="start-button start-button--retry" hidden>Try Again</button>
+
+      <p class="intro-body" id="intro-body">
+        Your video never leaves this browser tab &mdash; all tracking runs
+        locally on your device. Nothing is uploaded anywhere.
+      </p>
+    </div>
+  </section>
+
+  <section class="control-rail" aria-label="Controls">
+    <div class="control-group">
+      <span class="control-label">Drawing</span>
+      <div class="control-buttons">
+        <button id="draw-toggle" class="pill-button">Drawing: OFF</button>
+        <button id="clear-btn" class="pill-button">Clear</button>
+        <button id="snapshot-btn" class="pill-button">Save Snapshot</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Brush color</span>
+      <div class="swatch-row" id="swatch-row">
+        <button class="swatch selected" data-color="#ffe600" style="--sw:#ffe600" aria-label="Yellow"></button>
+        <button class="swatch" data-color="#ff4d4d" style="--sw:#ff4d4d" aria-label="Red"></button>
+        <button class="swatch" data-color="#4dff7a" style="--sw:#4dff7a" aria-label="Green"></button>
+        <button class="swatch" data-color="#4da6ff" style="--sw:#4da6ff" aria-label="Blue"></button>
+        <button class="swatch" data-color="#ff8c3c" style="--sw:#ff8c3c" aria-label="Orange"></button>
+        <button class="swatch" data-color="#ffffff" style="--sw:#ffffff" aria-label="White"></button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">Brush size</span>
+      <input type="range" id="thickness-slider" min="2" max="24" value="4" />
+    </div>
+
+    <div class="control-group control-group--inline">
+      <label class="checkbox-row">
+        <input type="checkbox" id="numbers-toggle" />
+        <span>Show landmark numbers</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="legend" aria-label="Recognized gestures and activities">
+    <div class="legend-block">
+      <h2 class="legend-title">Hand poses</h2>
+      <div class="chip-row">
+        <span class="chip">Fist</span>
+        <span class="chip">Open Palm</span>
+        <span class="chip">Peace Sign</span>
+        <span class="chip">Rock Sign</span>
+        <span class="chip">Pointing</span>
+        <span class="chip">Thumbs Up</span>
+        <span class="chip">OK Sign</span>
+        <span class="chip">Pinch</span>
+      </div>
+    </div>
+    <div class="legend-block">
+      <h2 class="legend-title">Two-hand &amp; motion activities</h2>
+      <div class="chip-row">
+        <span class="chip">Clapping</span>
+        <span class="chip">High Five</span>
+        <span class="chip">Hands Together</span>
+        <span class="chip">Hands Apart</span>
+        <span class="chip">Zoom In / Out</span>
+        <span class="chip">Rotate Gesture</span>
+        <span class="chip">Wave</span>
+        <span class="chip">Swipe Left / Right</span>
+        <span class="chip">Air Drawing</span>
+      </div>
+    </div>
+
+    <ol class="how-to">
+      <li><strong>Allow camera access</strong> when your browser asks &mdash; this is required for tracking to work.</li>
+      <li><strong>Hold one or both hands</strong> in view of the camera. The glowing skeleton locks on automatically.</li>
+      <li><strong>Point with your index finger</strong> and turn on Drawing to paint in the air.</li>
+    </ol>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span>Runs entirely client-side via MediaPipe Tasks Vision (WASM). No server, no account, no data collection. Installable &mdash; works offline after the first load.</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
